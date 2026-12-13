@@ -216,12 +216,19 @@ function readScroll() {
   document.documentElement.style.setProperty('--hz', hz.toFixed(4));
 
   // t runs -1 (top of page) .. 0 (sponge chapter) .. 4 (ready).
-  const t = y < sponge.offsetTop ? -1 + y / Math.max(1, sponge.offsetTop) : Math.min(4.6, (y - sponge.offsetTop) / vh);
+  // Measured per chapter, so taller chapters on phones keep the stages in step.
+  const spongeTop = sponge.getBoundingClientRect().top + y;
+  let t = -1 + y / Math.max(1, spongeTop);
+  $$('.tier-chapter').forEach((sec, i) => {
+    const r = sec.getBoundingClientRect();
+    if (r.top <= 0) t = i + Math.min(1, -r.top / Math.max(1, r.height));
+  });
+  t = Math.min(4.6, t);
   story.t = t;
 
   // Each card eases in as its chapter arrives.
   $$('.tier-chapter').forEach((sec) => {
-    const d = (sec.offsetTop - y) / vh;
+    const d = sec.getBoundingClientRect().top / vh;
     sec.style.setProperty('--in', reduceMotion ? 1 : clamp(1 - Math.abs(d) * 1.4).toFixed(3));
   });
 

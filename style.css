@@ -1,4 +1,5 @@
 /* Bramble & Tier. Tokens are described in DESIGN.md. */
+[hidden] { display: none !important; }
 @font-face {
   font-family: "Yeseva One";
   src: url("assets/fonts/yeseva-one-latin.woff2") format("woff2");
