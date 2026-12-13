@@ -250,10 +250,11 @@ function readScroll() {
   syncSceneCake();
 
   const stage = $('.stage');
-  stage.classList.toggle('is-on', story.mode !== 'off' || hz > 0.35);
+  const showStage = story.mode === 'config' ? !!scene3d : story.mode !== 'off' || hz > 0.35;
+  stage.classList.toggle('is-on', showStage);
   $('.drag-hint').classList.toggle('is-on', story.mode === 'story' && t > 3.5 && t < 4.5);
 
-  const s = story.mode === 'config' ? { sponge: 1, fill: 1, ice: 1, deco: 1 } : storyState(reduceMotion ? 4 : t);
+  const s = story.mode === 'config' ? stepState() : storyState(reduceMotion ? 4 : t);
   if (scene3d) {
     scene3d.setStory(s);
     scene3d.setMode(story.mode === 'config' ? 'config' : 'story');
@@ -375,14 +376,22 @@ function buildOptions() {
   });
 }
 
+// While the visitor picks sponge and filling the cake stays uniced, so each pick shows.
+function stepState() {
+  return { sponge: 1, fill: 1, ice: step >= 3 ? 1 : 0, deco: step >= 4 ? 1 : 0 };
+}
+
+function applyStepState() {
+  const look = cakeLook(order);
+  setCssState(previewCake, stepState(), look);
+  if (scene3d && story.mode === 'config') scene3d.setStory(stepState());
+}
+
 function refreshPreview() {
   const look = cakeLook(order);
   previewCake = renderCssCake($('.preview'), look);
-  if (!scene3d) {
-    if (story.mode === 'config') stageCake = renderCssCake($('.stage-css'), look);
-  } else if (story.mode === 'config') {
-    scene3d.build(look);
-  }
+  if (scene3d && story.mode === 'config') scene3d.build(look);
+  applyStepState();
   $('.dots').setAttribute('aria-disabled', String(order.finish === 'naked' || order.finish === 'ganache'));
 }
 
@@ -397,6 +406,7 @@ function syncSceneCake() {
 
 function showStep(n, focus = true) {
   step = n;
+  applyStepState();
   $$('.step').forEach((f, i) => { f.hidden = i !== n; });
   $$('.rail-step').forEach((b, i) => {
     if (i === n) b.setAttribute('aria-current', 'step');
