@@ -508,6 +508,11 @@ function initWizard() {
     if (name === 'handover') $('.field-area').hidden = value !== 'Deliver';
   });
   form.addEventListener('submit', (e) => e.preventDefault());
+  ['name', 'date'].forEach((id) => {
+    $('#f-' + id).addEventListener('input', () => {
+      if ($('#f-' + id).getAttribute('aria-invalid') === 'true') fieldError(id, '');
+    });
+  });
   $('[data-next]').addEventListener('click', () => {
     if (step < STEP_NAMES.length - 1) showStep(step + 1);
     else if (validateDetails()) showTicket();
