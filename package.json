@@ -1,0 +1,12 @@
+{
+  "name": "compass-cakes",
+  "private": true,
+  "description": "Bramble & Tier, a Compass Digital concept landing page for a layer cake studio.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
